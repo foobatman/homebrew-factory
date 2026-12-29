@@ -26,9 +26,12 @@ curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/ins
 - sign in to Claude in your browser, after it has prepared for some minutes;
 - say whether the runner may stay on in the background. Press Enter for yes.
 
-**3. Read the last line to your operator,** in person or on a call. It has the fingerprint
-of your Mac. Do not send it in a chat. Once they have approved it, you are done, and can
-close the window.
+**3. You are done,** and can close the window.
+
+- If it says that the code was already used, and you did not use it, tell your operator at once.
+- If this Mac replaces another one of yours, it shows a command with a fingerprint at the end. Read
+  it to your operator in person or on a call, not in a chat: somebody who got into your chat could
+  send their own instead, and get your tasks.
 
 If it stops halfway, run the same command again: it goes on where it was.
 
@@ -107,11 +110,14 @@ In another window, for each person:
 ```sh
 factory control-plane user add dana
 factory control-plane enroll-code dana       # prints their install command
-factory control-plane runner approve <the fingerprint they read out>
 factory control-plane runner list            # "connected"
 ```
 
-[Every step, and what to do if the fingerprint does not match](https://github.com/foobatman/mindstack-factory-control-plane/blob/main/docs/enrolling.md)
+Send the command privately: whoever uses it first gets that person's tasks. A Mac that replaces
+another one waits until you run `factory control-plane runner approve` with the fingerprint that its
+owner reads out to you.
+
+[Every step, and what to do if somebody else used the code](https://github.com/foobatman/mindstack-factory-control-plane/blob/main/docs/enrolling.md)
 
 ### Give it work
 
