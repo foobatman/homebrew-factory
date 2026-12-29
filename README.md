@@ -12,7 +12,8 @@ throwaway virtual machine. There are two parts:
 ## Part 1: run the runner
 
 You need a Mac with Apple silicon (M1 or later), 20 GB of free disk space and a Claude
-subscription.
+subscription. Linux with KVM works too, on Intel and ARM, but there the runner does not stay
+on in the background by itself: leave `factory runner start` open.
 
 **1. Ask your operator for your install command.** It looks like this, and works for 10
 minutes:
@@ -52,11 +53,13 @@ factory runner task watch <the id it printed>
 `rm ~/.local/bin/factory ~/.local/bin/factory-runner`. Your sign-in, tasks and the image are
 in `~/.mindstack-factory`; delete that folder too if you want them gone.
 
-More: [the runner's README](https://github.com/foobatman/mindstack-factory-runner#readme).
-
 ## Part 2: run the control plane
 
-For the operator, on an Apple silicon Mac with [Homebrew](https://brew.sh):
+For the operator.
+
+### Install it
+
+On an Apple silicon Mac, or on Linux, with [Homebrew](https://brew.sh):
 
 ```sh
 brew tap foobatman/factory
@@ -67,23 +70,89 @@ brew services start postgresql@16
 factory control-plane serve          # leave it open
 ```
 
-Then, in another window, for each person:
+To keep it on in the background, from login, run `brew services start factory-control-plane`
+instead of the last line. That uses the default settings. Its log is
+`$(brew --prefix)/var/log/factory-control-plane.log`.
+
+<details>
+<summary>On a Linux server without Homebrew</summary>
+
+You need Postgres 16 with a database named `factory_control`, or `DATABASE_URL` set to
+another one. For Intel; on ARM, use `arch=arm64`:
+
+```sh
+arch=amd64
+base=https://github.com/foobatman/mindstack-factory-control-plane/releases/latest/download
+curl -fsSLO $base/factory-control-plane-linux-$arch.tar.gz -O $base/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar -xzf factory-control-plane-linux-$arch.tar.gz factory-control-plane
+sudo install factory-control-plane /usr/local/bin/
+factory-control-plane serve
+```
+
+Below, write `factory-control-plane` instead of `factory control-plane`.
+
+</details>
+
+**Keep a copy of `~/.mindstack-factory-control-plane/signing-key.pem`** in a safe place. The
+control plane does not start without it, and whoever has it can give work to every runner.
+
+**For runners on other computers** it needs an HTTPS address: put a TLS proxy in front, and
+start it with `serve -url https://factory.example.com`. Without that, only a runner on the
+same computer can connect.
+[Settings](https://github.com/foobatman/mindstack-factory-control-plane#settings)
+
+### Add people
+
+In another window, for each person:
 
 ```sh
 factory control-plane user add dana
 factory control-plane enroll-code dana       # prints their install command
 factory control-plane runner approve <the fingerprint they read out>
+factory control-plane runner list            # "connected"
 ```
 
-Give it work:
+[Every step, and what to do if the fingerprint does not match](https://github.com/foobatman/mindstack-factory-control-plane/blob/main/docs/enrolling.md)
+
+### Give it work
 
 ```sh
 factory control-plane task start -user dana <owner/repo> "Fix the date bug"
 factory control-plane task watch <the id it printed>
 ```
 
-Runners on other Macs reach it over HTTPS only. More about that, upgrades and backups:
-[the control plane's README](https://github.com/foobatman/mindstack-factory-control-plane#readme).
+The first task for a repository waits until its owner allows it: `task watch` shows the
+command. [All commands](https://github.com/foobatman/mindstack-factory-control-plane#use-it)
+
+### Upgrade it
+
+Stop it and copy the database first. A newer version changes the database, and an older one
+cannot use it afterwards.
+
+```sh
+brew services stop factory-control-plane     # or Ctrl-C where it runs
+"$(brew --prefix postgresql@16)/bin/pg_dump" factory_control > ~/factory_control-$(date +%Y%m%d-%H%M%S).sql
+brew update && brew upgrade factory-control-plane
+brew services start factory-control-plane    # or factory control-plane serve
+```
+
+The copy holds the tasks' prompts and results, so keep it private.
+
+### Remove it
+
+```sh
+brew services stop factory-control-plane
+brew uninstall factory-control-plane
+```
+
+The tasks stay in the database, and the signing key in `~/.mindstack-factory-control-plane`.
+
+## Work on it
+
+To build a part from source, see the README of
+[the runner](https://github.com/foobatman/mindstack-factory-runner#readme) or of
+[the control plane](https://github.com/foobatman/mindstack-factory-control-plane#readme).
 
 ## What is here
 

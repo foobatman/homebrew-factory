@@ -54,8 +54,10 @@ printf '#!/bin/sh\necho "${FAKE_UNAME:-Darwin arm64}"\n' > "$t/fake/uname"
 chmod +x "$t/fake/uname"
 release() { # <what the runner says>
   program "$t/release/factory-runner" "$1" 0
-  (cd "$t/release" && tar -czf factory-runner-darwin-arm64.tar.gz factory-runner &&
-    shasum -a 256 factory-runner-darwin-arm64.tar.gz > SHA256SUMS && rm factory-runner)
+  (cd "$t/release" && rm -f ./*.tar.gz && tar -czf factory-runner-darwin-arm64.tar.gz factory-runner &&
+    program factory-runner "$1 on Linux" 0 && tar -czf factory-runner-linux-amd64.tar.gz factory-runner &&
+    cp factory-runner-linux-amd64.tar.gz factory-runner-linux-arm64.tar.gz &&
+    shasum -a 256 ./*.tar.gz | sed 's# \./# #' > SHA256SUMS && rm factory-runner)
 }
 new_home() { rm -rf "$t/home"; mkdir -p "$t/home/.mindstack-factory"; }
 # As people run it: the script is standard input.
@@ -84,6 +86,38 @@ tty=$t/none
 check "no terminal" 0 "run this in a terminal: factory runner setup CODE" piped CODE
 tty=
 
+# The sign-in needs the terminal by its own name: macOS cannot wait for input on /dev/tty.
+new_home
+cat > "$t/release/factory-runner" <<'RUNNER'
+#!/bin/sh
+if [ "$1" = version ]; then echo four; else echo "input is $(tty)"; fi
+RUNNER
+chmod +x "$t/release/factory-runner"
+(cd "$t/release" && for p in darwin-arm64 linux-amd64 linux-arm64; do tar -czf factory-runner-$p.tar.gz factory-runner; done
+  shasum -a 256 ./*.tar.gz | sed 's# \./# #' > SHA256SUMS && rm factory-runner)
+in_terminal() {
+  env PATH="$t/fake:/usr/bin:/bin" HOME="$t/home" FACTORY_HOME= FACTORY_LAUNCHER_URL="file://$here/factory" \
+    FACTORY_RUNNER_URL="file://$t/release" python3 -c '
+import os, pty, signal, sys
+signal.alarm(20) # never hang
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("sh", ["sh", "-c", "sh -s < install.sh"])
+while True:
+    try:
+        b = os.read(fd, 1024)
+    except OSError: # Linux says so at the end
+        break
+    if not b:
+        break
+    os.write(1, b)
+sys.exit(os.WEXITSTATUS(os.waitpid(pid, 0)[1]))'
+}
+check "setup gets the real terminal" 0 "input is /dev/" in_terminal
+case $out in *"input is /dev/tty"[!s]*) echo "FAIL setup got /dev/tty: $out"; failed=1 ;; esac
+release two
+check "back to the release before" 0 two piped
+
 release three
 echo damage >> "$t/release/factory-runner-darwin-arm64.tar.gz"
 check "a damaged download" 1 "checksum is wrong" piped
@@ -93,6 +127,12 @@ check "a missing file" 1 "could not download" piped
 check "that changed nothing" 0 two runner
 release three
 check "another computer" 1 "needs a Mac with Apple silicon" install env FAKE_UNAME="Darwin x86_64" sh -s < install.sh
+for machine in x86_64 aarch64; do
+  new_home
+  check "Linux without KVM" 1 "this needs KVM" install env FAKE_UNAME="Linux $machine" FACTORY_KVM="$t/none" sh -s < install.sh
+  check "Linux $machine" 0 "Installed factory runner three on Linux" install env FAKE_UNAME="Linux $machine" FACTORY_KVM=/dev/null sh -s < install.sh
+  is "PATH on Linux" "$(grep -c '^export PATH' "$t/home/.profile")" 1
+done
 ln -sf /usr/bin/true "$t/home/.local/bin/factory-runner"
 check "a developer's link" 1 "is a link" piped
 is "the link stays" "$(readlink "$t/home/.local/bin/factory-runner")" /usr/bin/true
