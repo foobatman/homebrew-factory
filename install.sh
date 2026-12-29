@@ -23,7 +23,9 @@ put() { # <file> <name>
 main() {
   launcher=${FACTORY_LAUNCHER_URL:-https://raw.githubusercontent.com/foobatman/homebrew-factory/main/factory}
   release=${FACTORY_RUNNER_URL:-https://github.com/foobatman/mindstack-factory-runner/releases/latest/download}
-  terminal=${FACTORY_TTY:-/dev/tty}
+  # The terminal by its own name, such as /dev/ttys003. Signing in to Claude waits for
+  # input in a way that macOS refuses for /dev/tty. Without a terminal it is "?" or "??".
+  terminal=${FACTORY_TTY:-/dev/$(ps -o tty= -p $$ | tr -d ' ')}
   bin=$HOME/.local/bin
 
   profile=$HOME/.profile

@@ -86,6 +86,38 @@ tty=$t/none
 check "no terminal" 0 "run this in a terminal: factory runner setup CODE" piped CODE
 tty=
 
+# The sign-in needs the terminal by its own name: macOS cannot wait for input on /dev/tty.
+new_home
+cat > "$t/release/factory-runner" <<'RUNNER'
+#!/bin/sh
+if [ "$1" = version ]; then echo four; else echo "input is $(tty)"; fi
+RUNNER
+chmod +x "$t/release/factory-runner"
+(cd "$t/release" && for p in darwin-arm64 linux-amd64 linux-arm64; do tar -czf factory-runner-$p.tar.gz factory-runner; done
+  shasum -a 256 ./*.tar.gz | sed 's# \./# #' > SHA256SUMS && rm factory-runner)
+in_terminal() {
+  env PATH="$t/fake:/usr/bin:/bin" HOME="$t/home" FACTORY_HOME= FACTORY_LAUNCHER_URL="file://$here/factory" \
+    FACTORY_RUNNER_URL="file://$t/release" python3 -c '
+import os, pty, signal, sys
+signal.alarm(20) # never hang
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("sh", ["sh", "-c", "sh -s < install.sh"])
+while True:
+    try:
+        b = os.read(fd, 1024)
+    except OSError: # Linux says so at the end
+        break
+    if not b:
+        break
+    os.write(1, b)
+sys.exit(os.WEXITSTATUS(os.waitpid(pid, 0)[1]))'
+}
+check "setup gets the real terminal" 0 "input is /dev/" in_terminal
+case $out in *"input is /dev/tty"[!s]*) echo "FAIL setup got /dev/tty: $out"; failed=1 ;; esac
+release two
+check "back to the release before" 0 two piped
+
 release three
 echo damage >> "$t/release/factory-runner-darwin-arm64.tar.gz"
 check "a damaged download" 1 "checksum is wrong" piped
