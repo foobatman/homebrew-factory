@@ -12,7 +12,8 @@ throwaway virtual machine. There are two parts:
 ## Part 1: run the runner
 
 You need a Mac with Apple silicon (M1 or later), 20 GB of free disk space and a Claude
-subscription.
+subscription. Linux with KVM works too, on Intel and ARM, but there the runner does not stay
+on in the background by itself: leave `factory runner start` open.
 
 **1. Ask your operator for your install command.** It looks like this, and works for 10
 minutes:
@@ -56,7 +57,9 @@ More: [the runner's README](https://github.com/foobatman/mindstack-factory-runne
 
 ## Part 2: run the control plane
 
-For the operator, on an Apple silicon Mac with [Homebrew](https://brew.sh):
+For the operator, on an Apple silicon Mac or on Linux, with [Homebrew](https://brew.sh). For
+a Linux server without it, see the
+[control plane's README](https://github.com/foobatman/mindstack-factory-control-plane#install-on-a-linux-server).
 
 ```sh
 brew tap foobatman/factory

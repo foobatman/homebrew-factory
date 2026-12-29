@@ -54,8 +54,10 @@ printf '#!/bin/sh\necho "${FAKE_UNAME:-Darwin arm64}"\n' > "$t/fake/uname"
 chmod +x "$t/fake/uname"
 release() { # <what the runner says>
   program "$t/release/factory-runner" "$1" 0
-  (cd "$t/release" && tar -czf factory-runner-darwin-arm64.tar.gz factory-runner &&
-    shasum -a 256 factory-runner-darwin-arm64.tar.gz > SHA256SUMS && rm factory-runner)
+  (cd "$t/release" && rm -f ./*.tar.gz && tar -czf factory-runner-darwin-arm64.tar.gz factory-runner &&
+    program factory-runner "$1 on Linux" 0 && tar -czf factory-runner-linux-amd64.tar.gz factory-runner &&
+    cp factory-runner-linux-amd64.tar.gz factory-runner-linux-arm64.tar.gz &&
+    shasum -a 256 ./*.tar.gz | sed 's# \./# #' > SHA256SUMS && rm factory-runner)
 }
 new_home() { rm -rf "$t/home"; mkdir -p "$t/home/.mindstack-factory"; }
 # As people run it: the script is standard input.
@@ -93,6 +95,12 @@ check "a missing file" 1 "could not download" piped
 check "that changed nothing" 0 two runner
 release three
 check "another computer" 1 "needs a Mac with Apple silicon" install env FAKE_UNAME="Darwin x86_64" sh -s < install.sh
+for machine in x86_64 aarch64; do
+  new_home
+  check "Linux without KVM" 1 "this needs KVM" install env FAKE_UNAME="Linux $machine" FACTORY_KVM="$t/none" sh -s < install.sh
+  check "Linux $machine" 0 "Installed factory runner three on Linux" install env FAKE_UNAME="Linux $machine" FACTORY_KVM=/dev/null sh -s < install.sh
+  is "PATH on Linux" "$(grep -c '^export PATH' "$t/home/.profile")" 1
+done
 ln -sf /usr/bin/true "$t/home/.local/bin/factory-runner"
 check "a developer's link" 1 "is a link" piped
 is "the link stays" "$(readlink "$t/home/.local/bin/factory-runner")" /usr/bin/true
