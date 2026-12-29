@@ -7,8 +7,6 @@ throwaway virtual machine. There are two parts:
 - **The control plane** keeps the tasks and hands them to the runners. A team has one, and
   one person, the operator, runs it.
 
-> The first releases for the commands below are not out yet.
-
 ## Part 1: run the runner
 
 You need a Mac with Apple silicon (M1 or later), 20 GB of free disk space and a Claude
