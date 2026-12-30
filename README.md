@@ -10,49 +10,73 @@ throwaway virtual machine. There are two parts:
 ## Part 1: run the runner
 
 You need a Mac with Apple silicon (M1 or later), 20 GB of free disk space and a Claude
-subscription. Linux with KVM works too, on Intel and ARM, but there the runner does not stay
-on in the background by itself: leave `factory runner start` open.
+subscription.
 
-**1. Ask your operator for your install command.** It looks like this, and works for 10
-minutes:
+**1. Get your install command.** Sign in to your team's web page, where "Connect your Mac"
+shows it, or ask your operator for it. It looks like this, and works for 10 minutes:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/install.sh | sh -s -- -url https://factory.example.com -key KEY XXXX-XXXX-XXXX-XXXX
 ```
 
-**2. Open Terminal, paste it and press Enter.** It asks you to:
+**2. Install the runner,** with the app or in Terminal. Both do the same.
 
-- confirm the control plane's address;
-- sign in to Claude in your browser, after it has prepared for some minutes;
-- say whether the runner may stay on in the background. Press Enter for yes.
+- **With the app** (macOS 14 or later), if you do not use Terminal:
+  1. Download [Factory Runner](https://github.com/foobatman/mindstack-factory-runner/releases/latest/download/factory-runner-darwin-arm64.pkg)
+     and open it. If macOS blocks it, open System Settings > Privacy & Security, scroll
+     down and press **Open Anyway**. It asks for your Mac's password.
+  2. Close the installer. The app opens by itself. Paste the install command there, and check that the address is
+     your team's.
+  3. Sign in to Claude in your browser, when the app asks for it, and paste the code that you get.
+- **In Terminal:** paste the install command and press Enter. It asks you to confirm the address,
+  to sign in to Claude in your browser, and whether the runner may stay on in the background. Press
+  Enter for yes.
 
-**3. You are done,** and can close the window.
+Either way it prepares for some minutes first.
+
+**3. You are done,** and can close the window. The runner stays on, also after a restart.
 
 - If it says that the code was already used, and you did not use it, tell your operator at once.
-- If this Mac replaces another one of yours, it shows a command with a fingerprint at the end. Read
-  it to your operator in person or on a call, not in a chat: somebody who got into your chat could
-  send their own instead, and get your tasks.
+- If this Mac replaces another one of yours, it waits, and shows an authorisation code (in Terminal, a fingerprint). Type that on your
+  team's web page, signed in. Or read it to your operator in person or on a call, not in a chat:
+  somebody who got into your chat could send their own instead, and get your tasks.
 
-If it stops halfway, run the same command again: it goes on where it was.
+If it stops halfway, do the same again: it goes on where it was. If the 10 minutes are over and
+this Mac is not connected yet, get a new command.
 
-| To | Run, in a new Terminal window |
-| --- | --- |
-| See whether it works | `factory runner status` |
-| Update it | `factory runner update` |
-| Turn it off, or on again | `factory runner background off`, `factory runner background on` |
-| Leave the control plane | `factory runner unenroll` |
+| To | In the app | Or in Terminal |
+| --- | --- | --- |
+| See whether it works | Open Factory Runner | `factory runner status` |
+| Turn it off, or on again | **Stop**, **Start** | `factory runner background off`, `factory runner background on` |
+| Update it | **Update to ...**, which appears when there is a newer version. The menu bar icon then has an arrow | `factory runner update`, if you installed it in Terminal |
+| Sign in to Claude again, when that has expired | **Sign in to Claude...** | `factory runner login` |
+| Have it in the menu bar | **Show in the menu bar** | |
+| Leave the control plane | | `factory runner unenroll` |
 
-**Without a control plane,** leave out everything after `install.sh | sh`. Setup then asks
-which repositories it may work on, and you give it tasks yourself:
+Terminal knows the `factory` command in windows that you open after the installation.
+
+**On Linux** with KVM, Intel or ARM, use the Terminal way. The runner does not stay on in the
+background by itself there: leave `factory runner start` open.
+
+**Without a control plane,** install it in Terminal and leave out everything after
+`install.sh | sh`. Setup then asks which repositories it may work on, and you give it tasks
+yourself:
 
 ```sh
 factory runner task start <owner/repo> "Say what this repository does"
 factory runner task watch <the id it printed>
 ```
 
-**To remove it,** run `factory runner background off`, then
-`rm ~/.local/bin/factory ~/.local/bin/factory-runner`. Your sign-in, tasks and the image are
-in `~/.mindstack-factory`; delete that folder too if you want them gone.
+### Remove the runner
+
+- **The app:** press **Stop**, switch off "Show in the menu bar", quit it and move Factory Runner
+  from Applications to the Trash. Then, in Terminal:
+  `sudo rm -f /usr/local/bin/factory /usr/local/bin/factory-runner`.
+- **Installed in Terminal:** `factory runner background off`, then
+  `rm ~/.local/bin/factory ~/.local/bin/factory-runner`.
+
+Your sign-in, tasks and the image are in `~/.mindstack-factory`; delete that folder too if you
+want them gone.
 
 ## Part 2: run the control plane
 
@@ -109,17 +133,31 @@ In another window, for each person:
 
 ```sh
 factory control-plane user add dana
-factory control-plane enroll-code dana       # prints their install command
-factory control-plane runner list            # "connected"
+factory control-plane user password dana     # their password for the web page, shown once
 ```
 
-Send the command privately: whoever uses it first gets that person's tasks. A Mac that replaces
-another one waits until you run `factory control-plane runner approve` with the fingerprint that its
-owner reads out to you.
+They sign in at http://127.0.0.1:8081 on the control plane's computer, get their install command
+there and approve a Mac that replaces another one. For people on other computers, the web page needs
+an https address too: `-web-url`, see
+[Settings](https://github.com/foobatman/mindstack-factory-control-plane#settings). There is also a
+[newer web page](https://github.com/foobatman/mindstack-factory-ui#readme), a server of its own.
+
+**Without the web page,** make the install command yourself:
+
+```sh
+factory control-plane enroll-code dana       # prints their install command
+factory control-plane runner list            # "connected", once they have used it
+```
+
+Send it privately: whoever uses it first gets that person's tasks. A Mac that replaces another one
+waits until you run `factory control-plane runner approve` with the fingerprint that its owner reads
+out to you.
 
 [Every step, and what to do if somebody else used the code](https://github.com/foobatman/mindstack-factory-control-plane/blob/main/docs/enrolling.md)
 
 ### Give it work
+
+On the web page, or in Terminal:
 
 ```sh
 factory control-plane task start -user dana <owner/repo> "Fix the date bug"
@@ -155,15 +193,16 @@ The tasks stay in the database, and the signing key in `~/.mindstack-factory-con
 ## Work on it
 
 To build a part from source, see the README of
-[the runner](https://github.com/foobatman/mindstack-factory-runner#readme) or of
-[the control plane](https://github.com/foobatman/mindstack-factory-control-plane#readme).
+[the runner](https://github.com/foobatman/mindstack-factory-runner#readme),
+[the control plane](https://github.com/foobatman/mindstack-factory-control-plane#readme) or
+[the web UI](https://github.com/foobatman/mindstack-factory-ui#readme).
 
 ## What is here
 
 | File | What it is |
 | --- | --- |
 | `factory` | The command. `factory runner ...` runs `factory-runner ...`, the way git runs its subcommands |
-| `install.sh` | Installs and updates the runner |
+| `install.sh` | Installs and updates the runner in Terminal. The Mac app is made in the runner's repository |
 | `Formula/` | The Homebrew packages: `factory`, and `factory-control-plane`, which the control plane's release writes |
 
 Each part has its own version: `factory version`, `factory runner version`,
