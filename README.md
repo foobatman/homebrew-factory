@@ -12,8 +12,9 @@ throwaway virtual machine. There are two parts:
 You need a Mac with Apple silicon (M1 or later), 20 GB of free disk space and a Claude
 subscription.
 
-**1. Get your install command.** Sign in to your team's web page, where "Connect your Mac"
-shows it, or ask your operator for it. It looks like this, and works for 10 minutes:
+**1. Get your address, key and code.** Sign in to your team's web page, where "Connect your Mac"
+shows them, or ask your operator. They work for 10 minutes. Don't share the code with anybody. Some
+pages give you one install command instead, with the same three in it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/install.sh | sh -s -- -url https://factory.example.com -key KEY XXXX-XXXX-XXXX-XXXX
@@ -23,10 +24,12 @@ curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/ins
 
 - **With the app** (macOS 14 or later), if you do not use Terminal:
   1. Download [Factory Runner](https://github.com/foobatman/mindstack-factory-runner/releases/latest/download/factory-runner-darwin-arm64.pkg)
-     and open it. If macOS blocks it, open System Settings > Privacy & Security, scroll
-     down and press **Open Anyway**. It asks for your Mac's password.
-  2. Close the installer. The app opens by itself. Paste the install command there, and check that the address is
-     your team's.
+     and open it. Your Mac asks you to allow it the first time: press **Done**, open System
+     Settings > Privacy & Security, scroll down and press **Open Anyway**. It asks for your
+     Mac's password.
+  2. Close the installer. The app opens by itself. Copy the address, the key and the code into
+     its three fields, or paste the whole install command into the first one. Check that the
+     address is your team's.
   3. Sign in to Claude in your browser, when the app asks for it, and paste the code that you get.
 - **In Terminal:** paste the install command and press Enter. It asks you to confirm the address,
   to sign in to Claude in your browser, and whether the runner may stay on in the background. Press
@@ -42,7 +45,7 @@ Either way it prepares for some minutes first.
   somebody who got into your chat could send their own instead, and get your tasks.
 
 If it stops halfway, do the same again: it goes on where it was. If the 10 minutes are over and
-this Mac is not connected yet, get a new command.
+this Mac is not connected yet, get a new code.
 
 | To | In the app | Or in Terminal |
 | --- | --- | --- |
