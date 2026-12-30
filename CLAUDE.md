@@ -10,5 +10,8 @@ change; it needs no Mac.
 - After a change to `factory`, raise `version` in it, and `version`, `url` and `sha256` in
   `Formula/factory.rb`. Once merged, `make release` tags it, which Homebrew needs. Only when
   the developer asks.
+- The runner's Mac installer has a copy of `factory`, from the commit named in `packaging/pkg.sh` of
+  the runner repository. After a change to `factory`, move that commit too.
 - Do not edit `Formula/factory-control-plane.rb`: the control plane's `make release` writes it.
-- The README is for people who are not developers. Keep part 1 free of jargon.
+- The README is for people who are not developers. Keep part 1 free of jargon. It describes what
+  is released: a change that needs a new release of a part is merged after that release.
