@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/ins
   1. Download [Factory Runner](https://github.com/foobatman/mindstack-factory-runner/releases/latest/download/factory-runner-darwin-arm64.pkg)
      and open it. If macOS blocks it, open System Settings > Privacy & Security, scroll
      down and press **Open Anyway**. It asks for your Mac's password.
-  2. The app opens by itself. Paste the install command there, and check that the address is
+  2. Close the installer. The app opens by itself. Paste the install command there, and check that the address is
      your team's.
   3. Sign in to Claude in your browser, when the app asks for it, and paste the code that you get.
 - **In Terminal:** paste the install command and press Enter. It asks you to confirm the address,
@@ -37,7 +37,7 @@ Either way it prepares for some minutes first.
 **3. You are done,** and can close the window. The runner stays on, also after a restart.
 
 - If it says that the code was already used, and you did not use it, tell your operator at once.
-- If this Mac replaces another one of yours, it waits, and shows a fingerprint. Type that on your
+- If this Mac replaces another one of yours, it waits, and shows an authorisation code (in Terminal, a fingerprint). Type that on your
   team's web page, signed in. Or read it to your operator in person or on a call, not in a chat:
   somebody who got into your chat could send their own instead, and get your tasks.
 
@@ -48,7 +48,8 @@ this Mac is not connected yet, get a new command.
 | --- | --- | --- |
 | See whether it works | Open Factory Runner | `factory runner status` |
 | Turn it off, or on again | **Stop**, **Start** | `factory runner background off`, `factory runner background on` |
-| Update it | **Update to ...**, which appears when there is a newer version | `factory runner update`, if you installed it in Terminal |
+| Update it | **Update to ...**, which appears when there is a newer version. The menu bar icon then has an arrow | `factory runner update`, if you installed it in Terminal |
+| Sign in to Claude again, when that has expired | **Sign in to Claude...** | `factory runner login` |
 | Have it in the menu bar | **Show in the menu bar** | |
 | Leave the control plane | | `factory runner unenroll` |
 
