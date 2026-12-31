@@ -1,22 +1,22 @@
 class FactoryControlPlane < Formula
   desc "Keeps the factory's tasks and hands them to each developer's runner"
   homepage "https://github.com/foobatman/mindstack-factory-control-plane"
-  version "0.1.4"
+  version "0.1.5"
   license "Apache-2.0"
 
   on_macos do
-    url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.4/factory-control-plane-darwin-arm64.tar.gz"
-    sha256 "9052ac67aea9834415f516a01ddbe5ed93dd5c714553bf28403acd5c49faa0f1"
+    url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.5/factory-control-plane-darwin-arm64.tar.gz"
+    sha256 "6f9b86c948f5b46bdf50fbdd3f64ec6b6a110033c8d9f61e0d5043f411ce82ef"
     depends_on arch: :arm64
   end
   on_linux do
     on_intel do
-      url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.4/factory-control-plane-linux-amd64.tar.gz"
-      sha256 "0343f469cb52684ca97c20fa792e460f87946e686e6cb81e80d69c2f373c03e5"
+      url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.5/factory-control-plane-linux-amd64.tar.gz"
+      sha256 "d77b3c8b924b66f3dff31eb8292d177a9479945d5ea5f4aa87bb932c262ab2d2"
     end
     on_arm do
-      url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.4/factory-control-plane-linux-arm64.tar.gz"
-      sha256 "adeb6c3b9f9dd3caed73475f6b8b2ad9529bf678a03a8b78668b815bd3b3095d"
+      url "https://github.com/foobatman/mindstack-factory-control-plane/releases/download/v0.1.5/factory-control-plane-linux-arm64.tar.gz"
+      sha256 "e632e68ba71016a237984647537dfdd4dd55c9c17211238275ac3d70c47faccf"
     end
   end
 
