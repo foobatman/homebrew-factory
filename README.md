@@ -85,7 +85,8 @@ want them gone.
 
 ## Part 2: run the control plane
 
-For the operator.
+For the operator. **The control plane's repository is private since January 2027.** Installing or upgrading it as below fails for
+anybody without access to it, and so do the links to it. A copy that is installed already goes on.
 
 ### Install it
 
