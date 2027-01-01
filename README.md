@@ -54,6 +54,8 @@ this Mac is not connected yet, get a new code.
 | Update it | **Update to ...**, which appears when there is a newer version. The menu bar icon then has an arrow | `factory runner update`, if you installed it in Terminal |
 | Sign in to Claude again, when that has expired | **Sign in to Claude...** | `factory runner login` |
 | Have it in the menu bar | **Show in the menu bar** | |
+| Use your team's new address | Click **Change…** beside the address | `factory runner move <address>` |
+| Change to another team's control plane | The same, with the key and a code from its Connect page | `factory runner unenroll`, then its install command |
 | Leave the control plane | | `factory runner unenroll` |
 
 Terminal knows the `factory` command in windows that you open after the installation.
