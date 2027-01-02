@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/foobatman/homebrew-factory/main/ins
 **2. Install the runner,** with the app or in Terminal. Both do the same.
 
 - **With the app** (macOS 14 or later), if you do not use Terminal:
-  1. Download [Factory Runner](https://github.com/foobatman/mindstack-factory-runner/releases/latest/download/factory-runner-darwin-arm64.pkg)
+  1. Download [Factory Runner](https://github.com/foobatman/homebrew-factory/releases/latest/download/factory-runner-darwin-arm64.pkg)
      and open it. Your Mac asks you to allow it the first time: press **Done**, open System
      Settings > Privacy & Security, scroll down and press **Open Anyway**. It asks for your
      Mac's password.
@@ -85,8 +85,8 @@ want them gone.
 
 ## Part 2: run the control plane
 
-For the operator. **The control plane's repository is private since January 2027.** Installing or upgrading it as below fails for
-anybody without access to it, and so do the links to it. A copy that is installed already goes on.
+For the operator. The program is for everybody. **Its source code is private since January 2027,** so links to
+that repository open only for people with access to it.
 
 ### Install it
 
@@ -113,7 +113,9 @@ another one. For Intel; on ARM, use `arch=arm64`:
 
 ```sh
 arch=amd64
-base=https://github.com/foobatman/mindstack-factory-control-plane/releases/latest/download
+tap=foobatman/homebrew-factory
+version=$(curl -fsSL https://raw.githubusercontent.com/$tap/main/Formula/factory-control-plane.rb | sed -n 's/^  version "\(.*\)"$/\1/p')
+base=https://github.com/$tap/releases/download/control-plane-v$version
 curl -fsSLO $base/factory-control-plane-linux-$arch.tar.gz -O $base/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 tar -xzf factory-control-plane-linux-$arch.tar.gz factory-control-plane
@@ -210,6 +212,9 @@ To build a part from source, see the README of
 | `factory` | The command. `factory runner ...` runs `factory-runner ...`, the way git runs its subcommands |
 | `install.sh` | Installs and updates the runner in Terminal. The Mac app is made in the runner's repository |
 | `Formula/` | The Homebrew packages: `factory`, and `factory-control-plane`, which the control plane's release writes |
+
+The [releases](https://github.com/foobatman/homebrew-factory/releases) here have the programs of both parts, put there by their
+repositories' `make release`: `runner-v...`, which is always the latest one, and `control-plane-v...`.
 
 Each part has its own version: `factory version`, `factory runner version`,
 `factory control-plane version`.

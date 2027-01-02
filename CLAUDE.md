@@ -12,6 +12,9 @@ change; it needs no Mac.
   the developer asks.
 - The runner's Mac installer has a copy of `factory`, from the commit named in `packaging/pkg.sh` of
   the runner repository. After a change to `factory`, move that commit too.
+- The releases here hold the programs of the runner (`runner-v...`) and the control plane (`control-plane-v...`), and their
+  `make release` writes them. The latest release must be the runner's: its app and `install.sh` download that one. So
+  never make a release for a tag of `factory`.
 - Do not edit `Formula/factory-control-plane.rb`: the control plane's `make release` writes it.
 - The README is for people who are not developers. Keep part 1 free of jargon. It describes what
   is released: a change that needs a new release of a part is merged after that release.
